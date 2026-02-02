@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>A Special Question</title>
+    <style>
+        :root {
+            --rose: #e5989b;
+            --cream: #ffcdb2;
+            --deep-rose: #b5838d;
+            --soft-white: #faf9f6;
+        }
+ 
+        body {
+            margin: 0;
+            padding: 0;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: linear-gradient(135deg, #fdfcfb 0%, #e2d1c3 100%);
+            font-family: 'Georgia', serif;
+            overflow: hidden;
+            cursor: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="%23e5989b"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>'), auto;
+        }
+ 
+        #container {
+            text-align: center;
+            background: rgba(255, 255, 255, 0.8);
+            padding: 50px;
+            border-radius: 30px;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 15px 35px rgba(0,0,0,0.05);
+            z-index: 10;
+            border: 1px solid white;
+        }
+ 
+        h1 {
+            color: var(--deep-rose);
+            font-size: 2.2rem;
+            margin-bottom: 30px;
+        }
+ 
+        .buttons {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            align-items: center;
+            min-height: 100px;
+        }
+ 
+        button {
+            padding: 15px 35px;
+            font-size: 1.1rem;
+            border-radius: 50px;
+            border: none;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-family: 'Georgia', serif;
+        }
+ 
+        #yesBtn {
+            background-color: var(--rose);
+            color: white;
+            box-shadow: 0 4px 15px rgba(229, 152, 155, 0.4);
+            animation: pulse 1.5s infinite;
+        }
+ 
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+ 
+        #noBtn {
+            background-color: var(--deep-rose);
+            color: white;
+            position: absolute; /* Needed for jumping */
+            transition: 0.1s;
+        }
+ 
+        /* Heart Trail CSS */
+        .heart {
+            position: fixed;
+            font-size: 20px;
+            color: var(--rose);
+            pointer-events: none;
+            z-index: 9;
+            animation: moveUp 2s linear forwards;
+        }
+ 
+        @keyframes moveUp {
+            0% { transform: translateY(0) scale(1); opacity: 1; }
+            100% { transform: translateY(-100px) scale(0); opacity: 0; }
+        }
+ 
+        .hidden { display: none; }
+    </style>
+</head>
+<body>
+ 
+    <audio id="bgMusic" loop>
+        <source src="https://www.bensound.com/bensound-music/bensound-love.mp3" type="audio/mpeg">
+    </audio>
+ 
+    <div id="container">
+        <div id="question-ui">
+            <h1>Will you be my Valentine? ✨</h1>
+            <div class="buttons">
+                <button id="yesBtn">Yes, I'd love to!</button>
+                <button id="noBtn">No</button>
+            </div>
+        </div>
+ 
+        <div id="success-ui" class="hidden">
+            <h1 style="font-size: 3rem;">I knew it! 🥰</h1>
+            <p style="color: var(--deep-rose); font-size: 1.2rem;">
+                I'll be the happiest person ever.<br>Can't wait to spend it with you!
+            </p>
+            <div style="font-size: 60px; margin-top: 20px;">🌹</div>
+        </div>
+    </div>
+ 
+    <script>
+        const noBtn = document.getElementById('noBtn');
+        const yesBtn = document.getElementById('yesBtn');
+        const music = document.getElementById('bgMusic');
+ 
+        // 1. Move the "No" button logic
+        const moveButton = () => {
+            const maxX = window.innerWidth - noBtn.offsetWidth - 20;
+            const maxY = window.innerHeight - noBtn.offsetHeight - 20;
+            
+            const newX = Math.random() * maxX;
+            const newY = Math.random() * maxY;
+            
+            noBtn.style.left = `${newX}px`;
+            noBtn.style.top = `${newY}px`;
+        };
+ 
+        noBtn.addEventListener('mouseover', moveButton);
+        noBtn.addEventListener('touchstart', (e) => {
+            e.preventDefault();
+            moveButton();
+        });
+ 
+        // 2. Click Yes Logic
+        yesBtn.addEventListener('click', () => {
+            document.getElementById('question-ui').classList.add('hidden');
+            document.getElementById('success-ui').classList.remove('hidden');
+            // Play music on interaction
+            music.play();
+            startFullHearts();
+        });
+ 
+        // 3. Heart Trail Logic
+        document.addEventListener('mousemove', (e) => {
+            if (Math.random() > 0.9) { // Only create hearts occasionally
+                createHeart(e.pageX, e.pageY);
+            }
+        });
+ 
+        function createHeart(x, y) {
+            const heart = document.createElement('div');
+            heart.innerHTML = '❤️';
+            heart.className = 'heart';
+            heart.style.left = x + 'px';
+            heart.style.top = y + 'px';
+            document.body.appendChild(heart);
+            
+            setTimeout(() => heart.remove(), 2000);
+        }
+ 
+        // 4. Burst hearts when she says Yes
+        function startFullHearts() {
+            setInterval(() => {
+                createHeart(Math.random() * window.innerWidth, window.innerHeight);
+            }, 100);
+        }
+    </script>
+</body>
+</html>
